@@ -119,3 +119,29 @@ def test_load_image_from_url_and_url_size_limit(monkeypatch):
     monkeypatch.setattr(omio, "MAX_BYTES", 10)
     with pytest.raises(ImageLoadError, match="exceeds"):
         load_image("https://example.com/a.png")
+
+
+def test_load_image_accepts_bytearray_and_converts_cmyk():
+    assert load_image(bytearray(_png_bytes())).mode == "RGB"
+    buf = io.BytesIO()
+    Image.new("CMYK", (6, 6), (0, 0, 0, 0)).save(buf, format="JPEG")
+    img = load_image(buf.getvalue())
+    assert img.mode == "RGB"
+    assert img.size == (6, 6)
+
+
+def test_load_image_composites_palette_transparency_onto_white():
+    pal = Image.new("RGBA", (4, 4), (255, 0, 0, 0)).convert("P")
+    pal.info["transparency"] = 0
+    buf = io.BytesIO()
+    pal.save(buf, format="PNG", transparency=0)
+    assert load_image(buf.getvalue()).getpixel((0, 0)) == (255, 255, 255)
+
+
+def test_iter_image_files_is_recursive_case_insensitive_and_sorted(tmp_path):
+    (tmp_path / "sub").mkdir()
+    for name in ("b.JPG", "a.png", "sub/c.WebP", "notes.txt"):
+        (tmp_path / name).write_bytes(b"x")
+    found = [p.relative_to(tmp_path).as_posix() for p in iter_image_files(tmp_path)]
+    assert found == sorted(found)
+    assert set(found) == {"a.png", "b.JPG", "sub/c.WebP"}

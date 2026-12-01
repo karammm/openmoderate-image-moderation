@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-01
+
+### Added
+- Tests for `load_image` with `bytearray` input, CMYK and palette-transparency images, and for
+  recursive, case-insensitive `iter_image_files`. No code changes: scores and behaviour are
+  identical to 1.1.6.
+
 ## [1.1.6] - 2026-11-21
 
 ### Added

@@ -8,9 +8,15 @@ from openmoderate.integrations import (
     UnreadableUpload,
     UploadTooLarge,
     check_image,
+    configure,
     get_moderator,
 )
-from openmoderate.integrations._common import error_payload, read_upload
+from openmoderate.integrations._common import (
+    error_payload,
+    is_configured,
+    read_upload,
+    status_for,
+)
 
 RED, GREEN = (255, 0, 0), (0, 255, 0)
 
@@ -66,3 +72,35 @@ def test_read_upload_without_seekable_method():
     stream = LegacyStream(b"abc")
     assert read_upload(stream, "f") == b"abc"
     assert stream.read() == b"abc"  # rewound
+
+
+def test_invalid_on_unreadable_value(shared_fake):
+    with pytest.raises(ValueError, match="on_unreadable"):
+        check_image(png_bytes(GREEN), on_unreadable="ignore")
+
+
+def test_error_payload_for_unreadable_and_too_large():
+    unreadable = error_payload(UnreadableUpload("f", "Upload is empty"))
+    assert unreadable == {"error": "unreadable_image", "field": "f", "detail": "Upload is empty"}
+    too_large = error_payload(UploadTooLarge("f", "too big"))
+    assert too_large["error"] == "upload_too_large"
+
+
+def test_status_for():
+    assert status_for(UploadTooLarge("f", "x"), 422) == 413
+    assert status_for(UnreadableUpload("f", "x"), 422) == 422
+
+
+def test_configure_and_is_configured(fake_engine):
+    from openmoderate import Moderator
+
+    configure()
+    assert not is_configured()
+    moderator = Moderator(engine=fake_engine)
+    configure(moderator)
+    try:
+        assert is_configured()
+        assert get_moderator() is moderator
+    finally:
+        configure()
+    assert not is_configured()

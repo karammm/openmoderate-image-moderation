@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.8] - 2026-12-11
+
+### Added
+- Tests for the shared integration helpers: invalid `on_unreadable` value, error payloads for
+  unreadable and oversized uploads, `status_for`, and `configure`/`is_configured`. No code changes:
+  scores and behaviour are identical to 1.1.7.
+
 ## [1.1.7] - 2026-12-01
 
 ### Added

@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.9] - 2026-12-21
+
+### Added
+- Tests for `ModerationConfig`: `with_overrides` (unknown names, enable/disable, float coercion),
+  `from_dict` (preset vs. model override, custom category defaults, unknown preset), the
+  `OPENMODERATE_PRESET` environment variable and `from_yaml`. No code changes: scores and
+  behaviour are identical to 1.1.8.
+
 ## [1.1.8] - 2026-12-11
 
 ### Added

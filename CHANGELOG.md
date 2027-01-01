@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.10] - 2027-01-01
+
+### Added
+- Tests for the result types: `Label.flagged`, `ModerationResult.violations`, `is_safe`, `score`,
+  `to_dict` and `repr`. No code changes: scores and behaviour are identical to 1.1.9.
+
 ## [1.1.9] - 2026-12-21
 
 ### Added
